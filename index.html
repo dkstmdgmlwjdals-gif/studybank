@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수능애문제은행</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .brand-title:hover {
+      opacity: 0.88;
+    }
+    .header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .badge {
+      background: #10b981;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .form-body {
+      padding: 26px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: #1e293b;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .scope-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .pdf-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pdf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pdf-btn:hover {
+      background: #dbeafe;
+    }
+    .pdf-status {
+      font-size: 12px;
+      color: #64748b;
+    }
+    textarea {
+      min-height: 145px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit-btn:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+    .submit-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .print-meta {
+      display: none;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #0f172a;
+      font-size: 13px;
+      color: #334155;
+    }
+    .result-box {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      white-space: pre-wrap;
+      line-height: 1.75;
+      font-size: 14px;
+      display: none;
+    }
+    .result-box.error {
+      display: block;
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+    .result-box.success {
+      display: block;
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    .bottom-actions {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .bottom-actions { grid-template-columns: 1fr; }
+    }
+    .print-btn {
+      padding: 13px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .print-btn:hover {
+      background: #cbd5e1;
+    }
+    .kakao-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: #fde047;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .container {
+        max-width: 100%;
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .header {
+        background: #ffffff;
+        color: #0f172a;
+        padding: 0 0 10px 0;
+        border-bottom: 1px solid #cbd5e1;
+      }
+      .brand-title {
+        color: #0f172a;
+      }
+      .header p {
+        color: #475569;
+      }
+      .form-body {
+        padding: 12px 0 0 0;
+      }
+      .grid-2, .grid-3, .scope-header, textarea, .submit-btn, .bottom-actions, .header .badge {
+        display: none !important;
+      }
+      .print-meta {
+        display: block;
+      }
+      .result-box.success {
+        display: block;
+        margin-top: 8px;
+        padding: 0;
+        border: none;
+        background: #ffffff;
+        font-size: 11.5pt;
+        line-height: 1.6;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 id="brandTitle" class="brand-title" title="클릭하면 새로고침됩니다">수능애문제은행</h1>
+        <p>시험 범위와 지문을 입력하면 즉시 맞춤 변형문제를 제작합니다</p>
+      </div>
+      <div class="badge">● 24H 자동출제</div>
+    </div>
+
+    <form id="examForm" class="form-body">
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="gradeSchool">학년 / 학교명</label>
+          <input type="text" id="gradeSchool" name="gradeSchool" placeholder="예: 고1 / OO고" />
+        </div>
+        <div>
+          <label class="field-label" for="subject">과목 선택</label>
+          <select id="subject" name="subject">
+            <option value="영어 (교과서·모의고사·EBS)">영어 (교과서·모의고사·EBS)</option>
+            <option value="국어">국어</option>
+            <option value="수학">수학</option>
+            <option value="사회·한국사">사회·한국사</option>
+            <option value="과학탐구">과학탐구</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="questionType">출제 유형</label>
+          <select id="questionType" name="questionType">
+            <option value="객관식 + 서술형 혼합">객관식 + 서술형 혼합</option>
+            <option value="객관식 중심">객관식 중심</option>
+            <option value="서술형·영작 중심">서술형·영작 중심</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="questionCount">문항 수 선택</label>
+          <select id="questionCount" name="questionCount">
+            <option value="3" selected>3문제</option>
+            <option value="5">5문제</option>
+            <option value="10">10문제</option>
+            <option value="15">15문제</option>
+            <option value="20">20문제</option>
+            <option value="30">30문제</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="difficulty">난이도</label>
+          <select id="difficulty" name="difficulty">
+            <option value="중상 (일반 학교 내신 표준)">중상 (일반 학교 내신 표준)</option>
+            <option value="기본 (개념·내용 이해 중심)">기본 (개념·내용 이해 중심)</option>
+            <option value="최상 (고난도 변형·어법/어휘 함정)">최상 (고난도 변형·어법/어휘 함정)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="scope-header">
+          <label class="field-label" for="scopeText" style="margin-bottom:0;">시험 범위 또는 지문/내용 입력 (상세할수록 정확합니다)</label>
+          <div class="pdf-tools">
+            <label for="pdfFileInput" class="pdf-btn">📄 PDF 지문 불러오기</label>
+            <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" style="display:none;" />
+            <span id="pdfStatusText" class="pdf-status"></span>
+          </div>
+        </div>
+        <textarea id="scopeText" name="scopeText" placeholder="예: 수능특강 라이트 21강 지문을 붙여넣거나 PDF 파일을 불러오세요."></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn" class="submit-btn">✨ 변형문제 즉시 제작하기</button>
+
+      <div id="printMeta" class="print-meta"></div>
+      <div id="resultBox" class="result-box"></div>
+
+      <div class="bottom-actions">
+        <button type="button" id="printBtn" class="print-btn">🖨️ 문제지·해설 인쇄 / PDF 저장</button>
+        <a href="https://open.kakao.com/o/su6j9hZi" target="_blank" rel="noopener noreferrer" class="kakao-btn">💬 추가 자료·1:1 과외 문의 (오픈채팅)</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const brandTitle = document.getElementById("brandTitle");
+    const pdfInput = document.getElementById("pdfFileInput");
+    const pdfStatus = document.getElementById("pdfStatusText");
+    const scopeTextarea = document.getElementById("scopeText");
+    const examForm = document.getElementById("examForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultBox = document.getElementById("resultBox");
+    const printMeta = document.getElementById("printMeta");
+    const printBtn = document.getElementById("printBtn");
+
+    brandTitle.addEventListener("click", () => {
+      window.location.reload();
+    });
+
+    pdfInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (!window.pdfjsLib) {
+        pdfStatus.textContent = "PDF 기능을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.";
+        return;
+      }
+
+      pdfStatus.textContent = `"${file.name}"에서 글자 읽는 중...`;
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        let allText = "";
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          const pageText = content.items
+            .map((item) => ("str" in item ? item.str : ""))
+            .join(" ")
+            .replace(/\s+/g, " ")
+            .trim();
+
+          if (pageText) {
+            allText += `[${pageNum}쪽]\n${pageText}\n\n`;
+          }
+        }
+
+        if (!allText.trim()) {
+          pdfStatus.textContent = "텍스트가 없는 스캔 이미지 PDF입니다. 글자가 복사되는 PDF를 선택해 주세요.";
+          return;
+        }
+
+        scopeTextarea.value = scopeTextarea.value.trim()
+          ? `${scopeTextarea.value.trim()}\n\n${allText.trim()}`
+          : allText.trim();
+        pdfStatus.textContent = `${pdf.numPages}쪽 불러오기 완료`;
+      } catch (err) {
+        pdfStatus.textContent = `PDF 읽기 오류: ${err.message || "파일을 열 수 없습니다."}`;
+      } finally {
+        pdfInput.value = "";
+      }
+    });
+
+    examForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const gradeSchool = document.getElementById("gradeSchool").value.trim();
+      const subject = document.getElementById("subject").value;
+      const questionType = document.getElementById("questionType").value;
+      const questionCount = Number(document.getElementById("questionCount").value) || 3;
+      const difficulty = document.getElementById("difficulty").value;
+      const scopeText = scopeTextarea.value.trim();
+
+      if (!scopeText) {
+        resultBox.className = "result-box error";
+        resultBox.textContent = "⚠️ 오류 안내: 시험 범위나 지문 내용을 입력하거나 PDF 파일을 불러와 주세요.";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = `${questionCount}문제와 상세 해설을 제작중...`;
+      resultBox.className = "result-box";
+      resultBox.style.display = "none";
+      resultBox.textContent = "";
+      printMeta.textContent = "";
+
+      try {
+        const response = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            gradeSchool,
+            subject,
+            questionType,
+            questionCount,
+            difficulty,
+            scopeText
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+          throw new Error(data.error || "AI 응답을 생성하지 못했습니다.");
+        }
+
+        printMeta.textContent =
+          `대상: ${gradeSchool || "미입력"} | 과목: ${subject} | 유형: ${questionType} | 문항수: ${questionCount}문제 | 난이도: ${difficulty}`;
+        resultBox.className = "result-box success";
+        resultBox.textContent = data.result || "생성된 내용이 없습니다.";
+      } catch (err) {
+        resultBox.className = "result-box error";
+        resultBox.textContent =
+          `⚠️ 오류 안내: ${err.message || "AI 응답을 생성하지 못했습니다."}\n` +
+          `잠시 후 다시 시도하거나 하단 오픈채팅으로 문의해 주세요.`;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "✨ 변형문제 즉시 제작하기";
+      }
+    });
+
+    printBtn.addEventListener("click", () => {
+      if (!resultBox.classList.contains("success") || !resultBox.textContent.trim()) {
+        alert("먼저 문제를 생성한 뒤에 인쇄 또는 PDF 저장을 눌러주세요.");
+        return;
+      }
+      window.print();
+    });
+  </script>
+</body>
+</html>
